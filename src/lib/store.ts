@@ -114,8 +114,11 @@ export async function insert<K extends TableName>(table: K, row: Tables[K]): Pro
 export async function insertMany<K extends TableName>(table: K, rows: Tables[K][]): Promise<void> {
   if (rows.length === 0) return;
   if (usingSupabase()) {
-    const { error } = await supabase().from(table).insert(rows);
-    if (error) fail(error);
+    // Send big loads (like the demo data) in batches so no single request is too large.
+    for (let i = 0; i < rows.length; i += 500) {
+      const { error } = await supabase().from(table).insert(rows.slice(i, i + 500));
+      if (error) fail(error);
+    }
     return;
   }
   const db = readLocal();
