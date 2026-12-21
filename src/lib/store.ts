@@ -79,6 +79,18 @@ function writeLocal(db: LocalDb) {
   fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
 }
 
+// Postgres hands timestamps back as "2026-12-21T03:30:00+00:00", while the app writes
+// "2026-12-21T03:30:00.000Z". Convert so every time has one format (sorting and exact
+// matches then behave the same with Supabase as with the local file).
+const PG_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?\+00:00$/;
+function normalizeTimes<T>(row: T): T {
+  const out = { ...(row as Record<string, unknown>) };
+  for (const [k, v] of Object.entries(out)) {
+    if (typeof v === "string" && PG_TIME.test(v)) out[k] = new Date(v).toISOString();
+  }
+  return out as T;
+}
+
 function matches<T>(row: T, filter: Partial<T>): boolean {
   return Object.entries(filter).every(([k, v]) => row[k as keyof T] === v);
 }
@@ -93,7 +105,7 @@ export async function all<K extends TableName>(
   if (usingSupabase()) {
     const { data, error } = await supabase().from(table).select("*").match(filter).range(0, 49999);
     if (error) fail(error);
-    return data as Tables[K][];
+    return (data as Tables[K][]).map(normalizeTimes);
   }
   return readLocal()[table].filter((row) => matches(row, filter));
 }
@@ -102,7 +114,7 @@ export async function insert<K extends TableName>(table: K, row: Tables[K]): Pro
   if (usingSupabase()) {
     const { data, error } = await supabase().from(table).insert(row).select().single();
     if (error) fail(error);
-    return data as Tables[K];
+    return normalizeTimes(data as Tables[K]);
   }
   const db = readLocal();
   db[table].push(row);
@@ -134,7 +146,7 @@ export async function update<K extends TableName>(
   if (usingSupabase()) {
     const { data, error } = await supabase().from(table).update(patch as never).eq("id", id).select().single();
     if (error) fail(error);
-    return data as Tables[K];
+    return normalizeTimes(data as Tables[K]);
   }
   const db = readLocal();
   const rows = db[table] as Tables[K][];
