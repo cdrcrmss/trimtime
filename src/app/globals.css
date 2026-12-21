@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Design tokens: one place to change the look of the whole app. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
+  --font-display: var(--font-instrument-serif);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-canvas: #f6f5f1; /* page background, warm off-white */
+  --color-surface: #ffffff; /* cards */
+  --color-line: #e7e4dc; /* borders */
+  --color-ink: #17191c; /* main text */
+  --color-muted: #6f6b63; /* secondary text */
+
+  --color-brand: #1f4d3f; /* deep green: buttons, selected states */
+  --color-brand-hover: #173b30;
+  --color-brand-soft: #e8f0ec;
+
+  --color-brass: #a8742c; /* the waitlist feature only */
+  --color-brass-soft: #f7efe2;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-feature-settings: "cv11", "ss01";
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Diagonal stripes for days off and holidays on the calendar. */
+.bg-stripes {
+  background-image: repeating-linear-gradient(135deg, #f1efe9 0 8px, #f7f6f2 8px 16px);
 }
