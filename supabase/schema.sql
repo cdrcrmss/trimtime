@@ -155,3 +155,10 @@ alter table messages enable row level security;
 alter table users enable row level security;
 alter table invoices enable row level security;
 alter table settings enable row level security;
+
+-- Let the server key (service_role) use these tables. Newer Supabase projects don't do this
+-- automatically for tables created in the SQL Editor. The public keys (anon, authenticated)
+-- get nothing, so customer data stays private.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
