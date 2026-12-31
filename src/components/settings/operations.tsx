@@ -60,9 +60,9 @@ export function MessagesSection({ config, onSave }: { config: Config; onSave: Sa
                 <input type="number" min={5} value={offerMinutes} onChange={(e) => setOfferMinutes(Number(e.target.value))} className={`${inputClass} w-24`} /> minutes
               </div>
             </Field>
-            <Field label="SMS cost per 160-character part" hint="Used for the cost report. Semaphore charges about ₱0.50.">
+            <Field label="SMS cost per 160-character part" hint="Used for the cost report. Semaphore lists ₱0.56 before VAT.">
               <div className="flex items-center gap-2 text-sm">
-                ₱ <input type="number" step="0.05" min={0} value={smsCost} onChange={(e) => setSmsCost(Number(e.target.value))} className={`${inputClass} w-24`} />
+                ₱ <input type="number" step="0.01" min={0} value={smsCost} onChange={(e) => setSmsCost(Number(e.target.value))} className={`${inputClass} w-24`} />
               </div>
             </Field>
           </div>

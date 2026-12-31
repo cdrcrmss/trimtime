@@ -29,7 +29,7 @@ export const DEFAULT_CONFIG: Config = {
   shopName: process.env.SHOP_NAME ?? "Kanto Cuts",
   reminders: { first: { enabled: true, hours: 24 }, second: { enabled: true, hours: 2 } },
   offerMinutes: 15,
-  smsCost: 0.5,
+  smsCost: 0.56, // Semaphore's listed rate before VAT; the research paper uses the same figure
   deposit: { enabled: true, afterNoShows: 2, amount: 100, payWithinMinutes: 60 },
   loyalty: { enabled: true, visitsForReward: 10, reward: "Free haircut" },
   goLiveDate: "",
